@@ -93,4 +93,4 @@ python mapastock.py --server "jdbc:db2://db2host.example.com:50000/CENTRO" --use
 | `ModuleNotFoundError: No module named 'openpyxl'` | Ejecuta `pip install openpyxl` o deja que el script lo instale |
 | `ModuleNotFoundError: No module named 'ibm_db'`   | Ejecuta `pip install ibm_db` (requiere IBM Data Server Driver) |
 | Error de conexión DB2                         | Verifica host, puerto, usuario y contraseña                   |
-| `foto-stock.xlsx` no encontrado               | Coloca el fichero en la misma carpeta que el script o usa `--schema` |
+

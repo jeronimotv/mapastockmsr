@@ -1,0 +1,7 @@
+1. Abre esta carpeta "stock" en Visual Studio Code
+2. En el chat de copilot escribe / y selecciona: Generar-Mapa-de-Stock
+3. El script accederá a base de datos y te pedirá los datos de conexión por el chat. El último dato, la contraseña te la pedirá por el terminal así que
+ve a Terminal > New Terminal y abre el terminal oculto (Hidden Terminal) y el prompt estará esperando que metas ahí la contraseña. Pégala y dale a Intro 
+(no te preocupes si crees que no la ha pegado porque no cambia la entrada)
+4. Espera a que el script termine
+5. En el fichero rangoposiciones.xlsx encontrarás el resultado del mapa de stock

@@ -32,7 +32,6 @@ def _ensure_packages(packages: dict[str, str]) -> None:
 _ensure_packages({"openpyxl": "openpyxl"})
 
 
-import argparse
 import getpass
 import os
 import openpyxl
@@ -431,49 +430,35 @@ def _parse_jdbc_url(url):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="Generate posiciones.xlsx and rangoposiciones.xlsx from "
-                    "foto-stock.xlsx (local) or a DB2 table (--schema required)."
+    # ---- Solicitar datos de conexión DB2 de forma interactiva -----------
+    print("=== Datos de conexión DB2 ===")
+    server_input = input("Servidor (hostname o JDBC URL): ").strip()
+    port_input   = input("Puerto [50000]: ").strip() or "50000"
+    db_input     = input("Base de datos [centro]: ").strip() or "centro"
+    user_input   = input("Usuario [bdmsgamanax]: ").strip() or "bdmsgamanax"
+    schema_input = input("Schema (contiene la tabla POSICION): ").strip()
+    password     = getpass.getpass("Contraseña DB2: ")
+
+    # ---- Auto-parse JDBC URL si se proporcionó en servidor --------------
+    parsed_host, parsed_port, parsed_db = _parse_jdbc_url(server_input)
+    server   = parsed_host
+    port     = parsed_port or port_input
+    database = parsed_db if parsed_db and db_input == "centro" else db_input
+
+    if not server or not user_input or not schema_input:
+        raise SystemExit("Error: servidor, usuario y schema son obligatorios.")
+
+    # ---- Extracción DB2 (siempre) ----------------------------------------
+    _ensure_packages({"ibm_db": "ibm_db_dbi"})
+    extract_db2_to_excel(
+        server=server,
+        port=port,
+        database=database,
+        user=user_input,
+        password=password,
+        schema=schema_input,
+        output_path=SOURCE_FILE,
     )
-    parser.add_argument("--server",   help="DB2 hostname or full JDBC URL")
-    parser.add_argument("--port",     help="DB2 port (default 50000)", default="50000")
-    parser.add_argument("--database", help="DB2 database name (default: centro)", default="centro")
-    parser.add_argument("--user",     help="DB2 username")
-    parser.add_argument("--password", help="DB2 password (prompted if omitted)")
-    parser.add_argument("--schema",   help="DB2 schema that contains the POSICION table")
-    args = parser.parse_args()
-
-    # ---- Auto-parse JDBC URL if provided in --server --------------------
-    if args.server:
-        parsed_host, parsed_port, parsed_db = _parse_jdbc_url(args.server)
-        args.server = parsed_host
-        if parsed_port:
-            args.port = parsed_port
-        if parsed_db and args.database == "centro":
-            args.database = parsed_db
-
-    # ---- Optional DB2 extraction ----------------------------------------
-    if args.schema:
-        # Asegura que ibm_db esté instalado antes de intentar conectar
-        _ensure_packages({"ibm_db": "ibm_db_dbi"})
-
-        missing = [f"--{k}" for k, v in {"server": args.server,
-                                           "database": args.database,
-                                           "user": args.user}.items() if not v]
-        if missing:
-            parser.error(f"DB2 mode requires: {', '.join(missing)}")
-        password = args.password or getpass.getpass("DB2 password: ")
-        extract_db2_to_excel(
-            server=args.server,
-            port=args.port,
-            database=args.database,
-            user=args.user,
-            password=password,
-            schema=args.schema,
-            output_path=SOURCE_FILE,
-        )
-    else:
-        print("No --schema provided, using existing", SOURCE_FILE)
 
     # ---- Rest of pipeline -----------------------------------------------
     print(f"\nReading data from {SOURCE_FILE} ...")

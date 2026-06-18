@@ -1,0 +1,6 @@
+# Dependencias base (siempre necesarias)
+openpyxl>=3.1.0
+
+# Dependencias opcionales para extracción DB2
+# Descomenta la siguiente línea si usas el modo --schema
+# ibm_db>=3.2.0

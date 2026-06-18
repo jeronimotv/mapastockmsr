@@ -45,14 +45,6 @@ Todos los ficheros se esperan/crean en la misma carpeta que el script.
 
 ## Modos de uso
 
-### Modo local (sin DB2)
-
-Lee `foto-stock.xlsx` y genera `posiciones.xlsx` y `rangoposiciones.xlsx`.
-
-```bash
-python mapastock.py
-```
-
 ### Modo DB2
 
 Extrae datos directamente de la tabla `SCHEMA.POSICION` de una base de datos DB2,
